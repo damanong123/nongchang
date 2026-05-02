@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>农场小游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #87CEEB, #98FB98);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .auth-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 400px;
+        }
+        
+        .auth-box h2 {
+            text-align: center;
+            color: #4a7c59;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4a7c59;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #4a7c59, #6b8e23);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(74, 124, 89, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #555;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .success-message {
+            color: #28a745;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .game-container {
+            display: none;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            color: #4a7c59;
+            font-size: 24px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .money-display {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 18px;
+            color: #8b4513;
+            box-shadow: 0 3px 10px rgba(255, 215, 0, 0.5);
+        }
+        
+        .money-display::before {
+            content: '💰 ';
+        }
+        
+        .username-display {
+            font-size: 16px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .farm-section {
+            flex: 2;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .farm-section h2 {
+            color: #4a7c59;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .farm-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .farm-cell {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 28px;
+            transition: all 0.3s;
+            border: 3px solid #654321;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .farm-cell:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .farm-cell.empty {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+        }
+        
+        .farm-cell.growing {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            border-color: #c0392b;
+            animation: pulse 1s infinite;
+        }
+        
+        .farm-cell.mature {
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            border-color: #006400;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            right: 4px;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #228B22);
+            transition: width 0.3s;
+        }
+        
+        .time-display {
+            font-size: 10px;
+            color: white;
+            text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+            margin-top: 2px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+        
+        .side-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .panel h3 {
+            color: #4a7c59;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .seed-item, .warehouse-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .seed-info, .warehouse-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .seed-icon, .warehouse-icon {
+            font-size: 24px;
+        }
+        
+        .seed-count, .warehouse-count {
+            font-weight: bold;
+            color: #4a7c59;
+        }
+        
+        .seed-price {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            border: none;
+            background: #f0f0f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #4a7c59, #6b8e23);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .market-section {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .market-buy, .market-sell {
+            flex: 1;
+        }
+        
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        
+        .market-item-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .market-item-icon {
+            font-size: 28px;
+        }
+        
+        .market-item-details {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .market-item-name {
+            font-weight: bold;
+        }
+        
+        .market-item-price {
+            font-size: 12px;
+            color: #888;
+        }
+        
+        .market-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-input {
+            width: 60px;
+            padding: 5px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .btn-small {
+            padding: 6px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-buy {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-buy:hover {
+            background: #218838;
+        }
+        
+        .btn-sell {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-sell:hover {
+            background: #0069d9;
+        }
+        
+        .message-box {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            z-index: 1000;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        .message-box.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .message-box.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        .selected-seed {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+        
+        .seed-item.selected {
+            background: #c8e6c9;
+            border: 2px solid #4a7c59;
+        }
+        
+        .status-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+        
+        .legend-color.growing {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            border-color: #c0392b;
+        }
+        
+        .legend-color.mature {
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            border-color: #006400;
+        }
+        
+        .legend-color.empty {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            border-color: #654321;
+        }
+    </style>
+</head>
+<body>
+    <div class="message-box" id="messageBox"></div>
+    
+    <div class="auth-container" id="authContainer">
+        <div class="auth-box">
+            <h2 id="authTitle">登录农场</h2>
+            <div id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">用户名</label>
+                    <input type="text" id="loginUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">密码</label>
+                    <input type="password" id="loginPassword" placeholder="请输入密码">
+                </div>
+                <button class="btn btn-primary" onclick="login()">登录</button>
+                <button class="btn btn-secondary" onclick="showRegister()">没有账号？去注册</button>
+                <div id="loginMessage"></div>
+            </div>
+            <div id="registerForm" style="display: none;">
+                <div class="form-group">
+                    <label for="registerUsername">用户名</label>
+                    <input type="text" id="registerUsername" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">密码</label>
+                    <input type="password" id="registerPassword" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label for="registerPasswordConfirm">确认密码</label>
+                    <input type="password" id="registerPasswordConfirm" placeholder="请再次输入密码">
+                </div>
+                <button class="btn btn-primary" onclick="register()">注册</button>
+                <button class="btn btn-secondary" onclick="showLogin()">已有账号？去登录</button>
+                <div id="registerMessage"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="game-container" id="gameContainer">
+        <div class="container">
+            <div class="header">
+                <h1>🌾 我的农场</h1>
+                <div class="user-info">
+                    <span class="username-display" id="usernameDisplay">用户</span>
+                    <span class="money-display" id="moneyDisplay">100</span>
+                    <button class="logout-btn" onclick="logout()">退出</button>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div class="farm-section">
+                    <h2>🏡 农场</h2>
+                    <div class="farm-grid" id="farmGrid"></div>
+                    <div class="status-legend">
+                        <div class="legend-item">
+                            <div class="legend-color empty"></div>
+                            <span>空地</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color growing"></div>
+                            <span>生长中（红色）</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color mature"></div>
+                            <span>已成熟（绿色）</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="side-section">
+                    <div class="panel">
+                        <div class="nav-tabs">
+                            <button class="nav-tab active" onclick="switchTab('seeds')">🌱 种子库</button>
+                            <button class="nav-tab" onclick="switchTab('warehouse')">🏪 仓库</button>
+                            <button class="nav-tab" onclick="switchTab('market')">🛒 商城</button>
+                        </div>
+                        
+                        <div class="tab-content active" id="seedsTab">
+                            <h3>🌱 我的种子</h3>
+                            <div id="seedsList"></div>
+                            <div class="selected-seed" id="selectedSeed" style="display: none;">
+                                已选择：<span id="selectedSeedName"></span>（点击空地种植）
+                            </div>
+                        </div>
+                        
+                        <div class="tab-content" id="warehouseTab">
+                            <h3>🏪 我的仓库</h3>
+                            <div id="warehouseList"></div>
+                        </div>
+                        
+                        <div class="tab-content" id="marketTab">
+                            <div class="market-section">
+                                <div class="market-buy">
+                                    <h3>🛒 购买种子</h3>
+                                    <div id="buyList"></div>
+                                </div>
+                                <div class="market-sell">
+                                    <h3>💰 出售作物</h3>
+                                    <div id="sellList"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentUser = null;
+        let selectedSeed = null;
+        let gameData = null;
+        let updateInterval = null;
+        
+        const cropEmojis = {
+            peanut: '🥜',
+            corn: '🌽',
+            potato: '🥔',
+            barley: '🌾'
+        };
+        
+        const cropNames = {
+            peanut: '花生',
+            corn: '玉米',
+            potato: '土豆',
+            barley: '大麦'
+        };
+        
+        async function apiRequest(endpoint, data) {
+            try {
+                const response = await fetch(`/api/${endpoint}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                showMessage('网络错误，请重试', 'error');
+                console.error(error);
+                return { success: false, message: '网络错误' };
+            }
+        }
+        
+        function showMessage(text, type) {
+            const messageBox = document.getElementById('messageBox');
+            messageBox.textContent = text;
+            messageBox.className = `message-box ${type}`;
+            messageBox.style.display = 'block';
+            
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 3000);
+        }
+        
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('authTitle').textContent = '注册账号';
+            document.getElementById('loginMessage').innerHTML = '';
+            document.getElementById('registerMessage').innerHTML = '';
+        }
+        
+        function showLogin() {
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('authTitle').textContent = '登录农场';
+            document.getElementById('loginMessage').innerHTML = '';
+            document.getElementById('registerMessage').innerHTML = '';
+        }
+        
+        async function register() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const password = document.getElementById('registerPassword').value;
+            const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+            const messageDiv = document.getElementById('registerMessage');
+            
+            if (!username || !password) {
+                messageDiv.innerHTML = '<div class="error-message">用户名和密码不能为空</div>';
+                return;
+            }
+            
+            if (password !== passwordConfirm) {
+                messageDiv.innerHTML = '<div class="error-message">两次输入的密码不一致</div>';
+                return;
+            }
+            
+            const result = await apiRequest('register', { username, password });
+            
+            if (result.success) {
+                messageDiv.innerHTML = '<div class="success-message">注册成功，请登录</div>';
+                setTimeout(() => showLogin(), 1500);
+            } else {
+                messageDiv.innerHTML = `<div class="error-message">${result.message}</div>`;
+            }
+        }
+        
+        async function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const messageDiv = document.getElementById('loginMessage');
+            
+            if (!username || !password) {
+                messageDiv.innerHTML = '<div class="error-message">用户名和密码不能为空</div>';
+                return;
+            }
+            
+            const result = await apiRequest('login', { username, password });
+            
+            if (result.success) {
+                currentUser = username;
+                gameData = result.data;
+                showGame();
+                renderGame();
+                startUpdateLoop();
+            } else {
+                messageDiv.innerHTML = `<div class="error-message">${result.message}</div>`;
+            }
+        }
+        
+        function logout() {
+            currentUser = null;
+            gameData = null;
+            selectedSeed = null;
+            stopUpdateLoop();
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginMessage').innerHTML = '';
+        }
+        
+        function showGame() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+        }
+        
+        function startUpdateLoop() {
+            if (updateInterval) clearInterval(updateInterval);
+            updateInterval = setInterval(async () => {
+                if (currentUser) {
+                    await refreshData();
+                }
+            }, 500);
+        }
+        
+        function stopUpdateLoop() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+        }
+        
+        async function refreshData() {
+            const result = await apiRequest('get-data', { username: currentUser });
+            if (result.success) {
+                gameData = result.data;
+                updateFarmDisplay();
+            }
+        }
+        
+        function renderGame() {
+            if (!gameData) return;
+            
+            document.getElementById('usernameDisplay').textContent = `👤 ${gameData.username}`;
+            document.getElementById('moneyDisplay').textContent = gameData.money;
+            
+            renderFarm();
+            renderSeeds();
+            renderWarehouse();
+            renderMarket();
+        }
+        
+        function updateFarmDisplay() {
+            if (!gameData) return;
+            document.getElementById('moneyDisplay').textContent = gameData.money;
+            renderFarm();
+        }
+        
+        function renderFarm() {
+            const farmGrid = document.getElementById('farmGrid');
+            farmGrid.innerHTML = '';
+            
+            const growTime = gameData.growTime || 3000;
+            
+            for (let i = 0; i < 6; i++) {
+                for (let j = 0; j < 6; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'farm-cell';
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    const crop = gameData.farm[i][j];
+                    if (crop) {
+                        const cropType = crop.type;
+                        const isMature = crop.mature;
+                        const remainingTime = crop.remainingTime || 0;
+                        
+                        if (isMature) {
+                            cell.classList.add('mature');
+                            cell.innerHTML = cropEmojis[cropType];
+                            cell.title = `${cropNames[cropType]}（已成熟，点击收获）`;
+                            cell.onclick = () => harvestCrop(i, j);
+                        } else {
+                            cell.classList.add('growing');
+                            const progressPercent = ((growTime - remainingTime) / growTime) * 100;
+                            cell.innerHTML = `
+                                ${cropEmojis[cropType]}
+                                <div class="time-display">${(remainingTime / 1000).toFixed(1)}s</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                                </div>
+                            `;
+                            cell.title = `${cropNames[cropType]}（生长中，还需${(remainingTime / 1000).toFixed(1)}秒成熟）`;
+                        }
+                    } else {
+                        cell.classList.add('empty');
+                        cell.title = '空地（点击种植）';
+                        cell.onclick = () => plantCrop(i, j);
+                    }
+                    
+                    farmGrid.appendChild(cell);
+                }
+            }
+        }
+        
+        function renderSeeds() {
+            const seedsList = document.getElementById('seedsList');
+            seedsList.innerHTML = '';
+            
+            const seedTypes = ['peanut', 'corn', 'potato', 'barley'];
+            
+            seedTypes.forEach(type => {
+                const seedItem = document.createElement('div');
+                seedItem.className = `seed-item ${selectedSeed === type ? 'selected' : ''}`;
+                seedItem.innerHTML = `
+                    <div class="seed-info">
+                        <span class="seed-icon">${cropEmojis[type]}</span>
+                        <div>
+                            <div>${cropNames[type]}</div>
+                            <div class="seed-price">种子价格：${gameData.seedPrices[type]}金币</div>
+                        </div>
+                    </div>
+                    <span class="seed-count">${gameData.seeds[type]}</span>
+                `;
+                seedItem.onclick = () => selectSeed(type);
+                seedsList.appendChild(seedItem);
+            });
+        }
+        
+        function selectSeed(type) {
+            if (gameData.seeds[type] <= 0) {
+                showMessage('该种子数量不足', 'error');
+                return;
+            }
+            selectedSeed = type;
+            document.getElementById('selectedSeed').style.display = 'block';
+            document.getElementById('selectedSeedName').textContent = `${cropEmojis[type]} ${cropNames[type]}`;
+            renderSeeds();
+            showMessage(`已选择${cropNames[type]}种子，点击空地种植`, 'success');
+        }
+        
+        async function plantCrop(row, col) {
+            if (!selectedSeed) {
+                showMessage('请先在种子库选择要种植的种子', 'error');
+                return;
+            }
+            
+            const result = await apiRequest('plant', {
+                username: currentUser,
+                row,
+                col,
+                seedType: selectedSeed
+            });
+            
+            if (result.success) {
+                gameData.farm = result.data.farm;
+                gameData.seeds = result.data.seeds;
+                showMessage(result.message, 'success');
+                renderGame();
+                
+                if (gameData.seeds[selectedSeed] <= 0) {
+                    selectedSeed = null;
+                    document.getElementById('selectedSeed').style.display = 'none';
+                }
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function harvestCrop(row, col) {
+            const result = await apiRequest('harvest', {
+                username: currentUser,
+                row,
+                col
+            });
+            
+            if (result.success) {
+                gameData.farm = result.data.farm;
+                gameData.warehouse = result.data.warehouse;
+                showMessage(result.message, 'success');
+                renderGame();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        function renderWarehouse() {
+            const warehouseList = document.getElementById('warehouseList');
+            warehouseList.innerHTML = '';
+            
+            const cropTypes = ['peanut', 'corn', 'potato', 'barley'];
+            let hasItems = false;
+            
+            cropTypes.forEach(type => {
+                const count = gameData.warehouse[type];
+                if (count > 0) {
+                    hasItems = true;
+                    const warehouseItem = document.createElement('div');
+                    warehouseItem.className = 'warehouse-item';
+                    warehouseItem.innerHTML = `
+                        <div class="warehouse-info">
+                            <span class="warehouse-icon">${cropEmojis[type]}</span>
+                            <div>
+                                <div>${cropNames[type]}</div>
+                                <div class="seed-price">出售价格：${gameData.cropPrices[type]}金币/个</div>
+                            </div>
+                        </div>
+                        <span class="warehouse-count">${count}</span>
+                    `;
+                    warehouseList.appendChild(warehouseItem);
+                }
+            });
+            
+            if (!hasItems) {
+                warehouseList.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">仓库空空如也，快去种植收获吧！</div>';
+            }
+        }
+        
+        function renderMarket() {
+            renderBuyList();
+            renderSellList();
+        }
+        
+        function renderBuyList() {
+            const buyList = document.getElementById('buyList');
+            buyList.innerHTML = '';
+            
+            const seedTypes = ['peanut', 'corn', 'potato', 'barley'];
+            
+            seedTypes.forEach(type => {
+                const marketItem = document.createElement('div');
+                marketItem.className = 'market-item';
+                marketItem.innerHTML = `
+                    <div class="market-item-info">
+                        <span class="market-item-icon">${cropEmojis[type]}</span>
+                        <div class="market-item-details">
+                            <span class="market-item-name">${cropNames[type]}种子</span>
+                            <span class="market-item-price">单价：${gameData.seedPrices[type]}金币</span>
+                        </div>
+                    </div>
+                    <div class="market-actions">
+                        <input type="number" class="quantity-input" id="buy-${type}" value="1" min="1">
+                        <button class="btn-small btn-buy" onclick="buySeeds('${type}')">购买</button>
+                    </div>
+                `;
+                buyList.appendChild(marketItem);
+            });
+        }
+        
+        function renderSellList() {
+            const sellList = document.getElementById('sellList');
+            sellList.innerHTML = '';
+            
+            const cropTypes = ['peanut', 'corn', 'potato', 'barley'];
+            let hasItems = false;
+            
+            cropTypes.forEach(type => {
+                const count = gameData.warehouse[type];
+                if (count > 0) {
+                    hasItems = true;
+                    const marketItem = document.createElement('div');
+                    marketItem.className = 'market-item';
+                    marketItem.innerHTML = `
+                        <div class="market-item-info">
+                            <span class="market-item-icon">${cropEmojis[type]}</span>
+                            <div class="market-item-details">
+                                <span class="market-item-name">${cropNames[type]}</span>
+                                <span class="market-item-price">单价：${gameData.cropPrices[type]}金币 | 库存：${count}</span>
+                            </div>
+                        </div>
+                        <div class="market-actions">
+                            <input type="number" class="quantity-input" id="sell-${type}" value="1" min="1" max="${count}">
+                            <button class="btn-small btn-sell" onclick="sellCrops('${type}')">出售</button>
+                        </div>
+                    `;
+                    sellList.appendChild(marketItem);
+                }
+            });
+            
+            if (!hasItems) {
+                sellList.innerHTML = '<div style="text-align: center; color: #888; padding: 20px;">暂无可出售的作物</div>';
+            }
+        }
+        
+        async function buySeeds(type) {
+            const quantityInput = document.getElementById(`buy-${type}`);
+            const quantity = parseInt(quantityInput.value);
+            
+            if (!quantity || quantity < 1) {
+                showMessage('请输入有效的购买数量', 'error');
+                return;
+            }
+            
+            const result = await apiRequest('buy-seeds', {
+                username: currentUser,
+                seedType: type,
+                quantity
+            });
+            
+            if (result.success) {
+                gameData.money = result.data.money;
+                gameData.seeds = result.data.seeds;
+                showMessage(result.message, 'success');
+                renderGame();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        async function sellCrops(type) {
+            const quantityInput = document.getElementById(`sell-${type}`);
+            const quantity = parseInt(quantityInput.value);
+            
+            if (!quantity || quantity < 1) {
+                showMessage('请输入有效的出售数量', 'error');
+                return;
+            }
+            
+            if (quantity > gameData.warehouse[type]) {
+                showMessage('仓库中作物数量不足', 'error');
+                return;
+            }
+            
+            const result = await apiRequest('sell-crops', {
+                username: currentUser,
+                cropType: type,
+                quantity
+            });
+            
+            if (result.success) {
+                gameData.money = result.data.money;
+                gameData.warehouse = result.data.warehouse;
+                showMessage(result.message, 'success');
+                renderGame();
+            } else {
+                showMessage(result.message, 'error');
+            }
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}Tab`).classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -33,6 +33,8 @@ const CROP_NAMES = {
   barley: '大麦'
 };
 
+const GROW_TIME = 3000;
+
 function initFarm() {
   const farm = [];
   for (let i = 0; i < 6; i++) {
@@ -61,6 +63,29 @@ function initWarehouse() {
     potato: 0,
     barley: 0
   };
+}
+
+function getCropStatus(crop) {
+  if (!crop) return null;
+  const now = Date.now();
+  const isMature = now - crop.plantedTime >= GROW_TIME;
+  return {
+    type: crop.type,
+    mature: isMature,
+    remainingTime: isMature ? 0 : GROW_TIME - (now - crop.plantedTime)
+  };
+}
+
+function getFarmWithStatus(farm) {
+  const farmWithStatus = [];
+  for (let i = 0; i < 6; i++) {
+    const row = [];
+    for (let j = 0; j < 6; j++) {
+      row.push(getCropStatus(farm[i][j]));
+    }
+    farmWithStatus.push(row);
+  }
+  return farmWithStatus;
 }
 
 app.post('/api/register', (req, res) => {
@@ -95,12 +120,13 @@ app.post('/api/login', (req, res) => {
   const userData = {
     username,
     money: users[username].money,
-    farm: users[username].farm,
+    farm: getFarmWithStatus(users[username].farm),
     seeds: users[username].seeds,
     warehouse: users[username].warehouse,
     seedPrices: SEED_PRICES,
     cropPrices: CROP_PRICES,
-    cropNames: CROP_NAMES
+    cropNames: CROP_NAMES,
+    growTime: GROW_TIME
   };
   
   res.json({ success: true, data: userData });
@@ -123,13 +149,16 @@ app.post('/api/plant', (req, res) => {
   }
   
   user.seeds[seedType]--;
-  user.farm[row][col] = seedType;
+  user.farm[row][col] = {
+    type: seedType,
+    plantedTime: Date.now()
+  };
   
   res.json({
     success: true,
-    message: '种植成功，作物已成熟',
+    message: '种植成功，作物正在生长中...',
     data: {
-      farm: user.farm,
+      farm: getFarmWithStatus(user.farm),
       seeds: user.seeds
     }
   });
@@ -143,19 +172,24 @@ app.post('/api/harvest', (req, res) => {
     return res.json({ success: false, message: '用户不存在' });
   }
   
-  const cropType = user.farm[row][col];
-  if (!cropType) {
+  const crop = user.farm[row][col];
+  if (!crop) {
     return res.json({ success: false, message: '该位置没有作物' });
   }
   
-  user.warehouse[cropType] = (user.warehouse[cropType] || 0) + 1;
+  const cropStatus = getCropStatus(crop);
+  if (!cropStatus.mature) {
+    return res.json({ success: false, message: '作物还未成熟，不能收获' });
+  }
+  
+  user.warehouse[crop.type] = (user.warehouse[crop.type] || 0) + 1;
   user.farm[row][col] = null;
   
   res.json({
     success: true,
-    message: `收获了${CROP_NAMES[cropType]}`,
+    message: `收获了${CROP_NAMES[crop.type]}`,
     data: {
-      farm: user.farm,
+      farm: getFarmWithStatus(user.farm),
       warehouse: user.warehouse
     }
   });
@@ -228,12 +262,13 @@ app.post('/api/get-data', (req, res) => {
   const userData = {
     username,
     money: user.money,
-    farm: user.farm,
+    farm: getFarmWithStatus(user.farm),
     seeds: user.seeds,
     warehouse: user.warehouse,
     seedPrices: SEED_PRICES,
     cropPrices: CROP_PRICES,
-    cropNames: CROP_NAMES
+    cropNames: CROP_NAMES,
+    growTime: GROW_TIME
   };
   
   res.json({ success: true, data: userData });

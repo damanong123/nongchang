@@ -209,12 +209,14 @@
             border-radius: 8px;
             cursor: pointer;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            font-size: 32px;
+            font-size: 28px;
             transition: all 0.3s;
             border: 3px solid #654321;
             box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2);
+            position: relative;
         }
         
         .farm-cell:hover {
@@ -226,9 +228,48 @@
             background: linear-gradient(135deg, #8B4513, #A0522D);
         }
         
-        .farm-cell.planted {
+        .farm-cell.growing {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            border-color: #c0392b;
+            animation: pulse 1s infinite;
+        }
+        
+        .farm-cell.mature {
             background: linear-gradient(135deg, #228B22, #32CD32);
             border-color: #006400;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            right: 4px;
+            height: 6px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #228B22);
+            transition: width 0.3s;
+        }
+        
+        .time-display {
+            font-size: 10px;
+            color: white;
+            text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+            margin-top: 2px;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
         }
         
         .side-section {
@@ -445,6 +486,42 @@
             background: #c8e6c9;
             border: 2px solid #4a7c59;
         }
+        
+        .status-legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid;
+        }
+        
+        .legend-color.growing {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            border-color: #c0392b;
+        }
+        
+        .legend-color.mature {
+            background: linear-gradient(135deg, #228B22, #32CD32);
+            border-color: #006400;
+        }
+        
+        .legend-color.empty {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            border-color: #654321;
+        }
     </style>
 </head>
 <body>
@@ -499,8 +576,22 @@
             
             <div class="main-content">
                 <div class="farm-section">
-                    <h2>🏡 农场（点击空地种植，点击成熟作物收获）</h2>
+                    <h2>🏡 农场</h2>
                     <div class="farm-grid" id="farmGrid"></div>
+                    <div class="status-legend">
+                        <div class="legend-item">
+                            <div class="legend-color empty"></div>
+                            <span>空地</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color growing"></div>
+                            <span>生长中（红色）</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color mature"></div>
+                            <span>已成熟（绿色）</span>
+                        </div>
+                    </div>
                 </div>
                 
                 <div class="side-section">
@@ -546,6 +637,7 @@
         let currentUser = null;
         let selectedSeed = null;
         let gameData = null;
+        let updateInterval = null;
         
         const cropEmojis = {
             peanut: '🥜',
@@ -648,6 +740,7 @@
                 gameData = result.data;
                 showGame();
                 renderGame();
+                startUpdateLoop();
             } else {
                 messageDiv.innerHTML = `<div class="error-message">${result.message}</div>`;
             }
@@ -657,6 +750,7 @@
             currentUser = null;
             gameData = null;
             selectedSeed = null;
+            stopUpdateLoop();
             document.getElementById('authContainer').style.display = 'flex';
             document.getElementById('gameContainer').style.display = 'none';
             document.getElementById('loginUsername').value = '';
@@ -669,11 +763,27 @@
             document.getElementById('gameContainer').style.display = 'block';
         }
         
+        function startUpdateLoop() {
+            if (updateInterval) clearInterval(updateInterval);
+            updateInterval = setInterval(async () => {
+                if (currentUser) {
+                    await refreshData();
+                }
+            }, 500);
+        }
+        
+        function stopUpdateLoop() {
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+        }
+        
         async function refreshData() {
             const result = await apiRequest('get-data', { username: currentUser });
             if (result.success) {
                 gameData = result.data;
-                renderGame();
+                updateFarmDisplay();
             }
         }
         
@@ -689,9 +799,17 @@
             renderMarket();
         }
         
+        function updateFarmDisplay() {
+            if (!gameData) return;
+            document.getElementById('moneyDisplay').textContent = gameData.money;
+            renderFarm();
+        }
+        
         function renderFarm() {
             const farmGrid = document.getElementById('farmGrid');
             farmGrid.innerHTML = '';
+            
+            const growTime = gameData.growTime || 3000;
             
             for (let i = 0; i < 6; i++) {
                 for (let j = 0; j < 6; j++) {
@@ -700,12 +818,29 @@
                     cell.dataset.row = i;
                     cell.dataset.col = j;
                     
-                    const cropType = gameData.farm[i][j];
-                    if (cropType) {
-                        cell.classList.add('planted');
-                        cell.innerHTML = cropEmojis[cropType];
-                        cell.title = `${cropNames[cropType]}（点击收获）`;
-                        cell.onclick = () => harvestCrop(i, j);
+                    const crop = gameData.farm[i][j];
+                    if (crop) {
+                        const cropType = crop.type;
+                        const isMature = crop.mature;
+                        const remainingTime = crop.remainingTime || 0;
+                        
+                        if (isMature) {
+                            cell.classList.add('mature');
+                            cell.innerHTML = cropEmojis[cropType];
+                            cell.title = `${cropNames[cropType]}（已成熟，点击收获）`;
+                            cell.onclick = () => harvestCrop(i, j);
+                        } else {
+                            cell.classList.add('growing');
+                            const progressPercent = ((growTime - remainingTime) / growTime) * 100;
+                            cell.innerHTML = `
+                                ${cropEmojis[cropType]}
+                                <div class="time-display">${(remainingTime / 1000).toFixed(1)}s</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progressPercent}%"></div>
+                                </div>
+                            `;
+                            cell.title = `${cropNames[cropType]}（生长中，还需${(remainingTime / 1000).toFixed(1)}秒成熟）`;
+                        }
                     } else {
                         cell.classList.add('empty');
                         cell.title = '空地（点击种植）';
